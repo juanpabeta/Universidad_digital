@@ -2,13 +2,14 @@ import { apiUrl } from '../helpers/env';
 
 export const registerGlobalHooks = (): void => {
   before(() => {
+    const backendUrl = apiUrl();
     cy.request({
-      url: `${Cypress.env('apiUrl')}/health`,
+      url: `${backendUrl}/health`,
       failOnStatusCode: false,
     }).then((response) => {
       if (response.status !== 200) {
         throw new Error(
-          `El backend no responde en ${Cypress.env('apiUrl')}. Arranca uvicorn antes de Cypress.`,
+          `El backend no responde en ${backendUrl}. Arranca uvicorn antes de Cypress.`,
         );
       }
     });

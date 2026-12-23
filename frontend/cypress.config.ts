@@ -8,6 +8,14 @@ const baseUrl = process.env.CYPRESS_BASE_URL ?? process.env.CYPRESS_baseUrl ?? p
 const apiUrl = process.env.CYPRESS_apiUrl ?? profile.apiUrl;
 
 export default defineConfig({
+  expose: {
+    apiUrl,
+    maxResponseMs: Number(process.env.CYPRESS_maxResponseMs ?? profile.maxResponseMs),
+    slowBackendMs: Number(process.env.CYPRESS_slowBackendMs ?? 1800),
+    timeoutBackendMs: Number(process.env.CYPRESS_timeoutBackendMs ?? 2500),
+    authTokenKey: 'universidad.session.token',
+    authUserKey: 'universidad.session.user',
+  },
   e2e: {
     baseUrl,
     specPattern: 'cypress/e2e/**/*.cy.ts',

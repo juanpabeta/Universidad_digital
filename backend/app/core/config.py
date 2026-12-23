@@ -23,7 +23,7 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("APP_COOKIE_SECURE", "COOKIE_SECURE", "app_cookie_secure"),
     )
     app_cors_origins: list[str] = Field(
-        default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"],
+        default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000", "http://127.0.0.1:3000"],
         validation_alias=AliasChoices("APP_CORS_ORIGINS", "CORS_ORIGINS", "app_cors_origins"),
     )
     database_url: str = Field(

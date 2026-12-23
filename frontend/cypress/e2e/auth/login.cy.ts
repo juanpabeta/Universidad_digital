@@ -30,7 +30,6 @@ describe('Autenticación', () => {
           email: student.email,
           password: student.password,
         });
-        Cypress.env('accessToken', (interception.response?.body as { access_token: string }).access_token);
       });
 
       cy.wait('@authMe').then((interception) => {
@@ -143,7 +142,7 @@ describe('Autenticación', () => {
     });
   });
 
-  it('muestra el detalle cuando el login responde 503', () => {
+  it('muestra un mensaje seguro cuando el login responde 503', () => {
     cy.getFixtureUser('student').then((student) => {
       cy.stubLoginServerDown();
       loginPage.login(student.email, student.password);
@@ -154,7 +153,9 @@ describe('Autenticación', () => {
         expect(interception.response?.body).to.have.property('detail');
       });
 
-      loginPage.alert().should('contain.text', 'Error interno del servidor');
+      loginPage
+        .alert()
+        .should('contain.text', 'El servicio no está disponible en este momento.');
       cy.location('pathname').should('eq', '/login');
       assertSignedOut();
     });

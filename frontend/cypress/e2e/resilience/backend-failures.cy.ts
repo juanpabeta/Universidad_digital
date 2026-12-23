@@ -4,6 +4,8 @@ import { assertJsonBody, assertStatus } from '../../helpers/assertions';
 import { taskBoardPage } from '../../pages/taskBoard.page';
 
 describe('Resiliencia frente a fallos reales del backend', () => {
+  let timeoutStartedAt = 0;
+
   beforeEach(() => {
     cy.ensureSession('student');
   });
@@ -24,12 +26,12 @@ describe('Resiliencia frente a fallos reales del backend', () => {
     const delay = timeoutBackendMs();
     cy.stubTasksTimeout();
     cy.then(() => {
-      Cypress.env('timeoutStartedAt', Date.now());
+      timeoutStartedAt = Date.now();
     });
     cy.visit('/student');
     cy.contains('[role="status"]', 'Cargando tareas...').should('be.visible');
     cy.wait('@listTasksTimeout').then((interception) => {
-      const elapsed = Date.now() - Number(Cypress.env('timeoutStartedAt'));
+      const elapsed = Date.now() - timeoutStartedAt;
       assertStatus(interception, 504);
       assertJsonBody(interception);
       expect(interception.response?.body).to.deep.include({ detail: 'Gateway Timeout' });
@@ -51,7 +53,7 @@ describe('Resiliencia frente a fallos reales del backend', () => {
         expect(response.status).to.eq(422);
         expect(response.headers['content-type']).to.match(/json/i);
         expect(response.body).to.have.property('detail');
-        expect(response.duration).to.be.lessThan(Number(Cypress.env('maxResponseMs') ?? 3000));
+        expect(response.duration).to.be.lessThan(Number(Cypress.expose('maxResponseMs') ?? 3000));
       });
     });
 

@@ -28,7 +28,6 @@ describe('Viaje académico completo', () => {
         assertJsonBody(interception);
         assertLoginContract(interception.response?.body as { access_token: string; token_type: string });
         assertResponseTime(interception);
-        Cypress.env('accessToken', (interception.response?.body as { access_token: string }).access_token);
       });
 
       cy.wait('@authMe').then((interception) => {

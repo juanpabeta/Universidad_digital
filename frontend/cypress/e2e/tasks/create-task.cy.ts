@@ -4,6 +4,8 @@ import { slowBackendMs } from '../../helpers/env';
 import { taskBoardPage } from '../../pages/taskBoard.page';
 
 describe('Creación de tarea académica', () => {
+  let slowStartedAt = 0;
+
   beforeEach(() => {
     cy.ensureSession('student');
     cy.deleteTasksByTitlePrefix('e2e-tarea-');
@@ -97,12 +99,12 @@ describe('Creación de tarea académica', () => {
 
     taskBoardPage.titleInput().type(title);
     cy.then(() => {
-      Cypress.env('slowStartedAt', Date.now());
+      slowStartedAt = Date.now();
     });
     taskBoardPage.submit().click();
     cy.findByRole('button', { name: /agregando/i }).should('be.disabled');
     cy.wait('@createTaskSlow').then((interception) => {
-      const elapsed = Date.now() - Number(Cypress.env('slowStartedAt'));
+      const elapsed = Date.now() - slowStartedAt;
       assertStatus(interception, 201);
       assertJsonBody(interception);
       assertTaskContract(interception.response?.body as AcademicTask);

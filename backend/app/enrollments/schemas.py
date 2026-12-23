@@ -16,10 +16,7 @@ class AcademicPeriodBase(BaseModel):
 
 class AcademicPeriodCreate(AcademicPeriodBase):
     """Esquema para crear un período académico."""
-    code: str
-    name: str
-    start_date: date
-    end_date: date
+
 
 class AcademicPeriodUpdate(BaseModel):
     """Esquema para actualizar un período académico."""
@@ -48,10 +45,7 @@ class EnrollmentBase(BaseModel):
 
 class EnrollmentCreate(EnrollmentBase):
     """Esquema para crear una inscripción."""
-    user_id: int
-    subject_id: int
-    period_id: int
-    status: str 
+
 
 class EnrollmentUpdate(BaseModel):
     """Esquema para actualizar una inscripción."""

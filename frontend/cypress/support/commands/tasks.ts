@@ -11,21 +11,16 @@ import {
   stubTasksTimeout,
 } from '../intercepts';
 
-const tokenOrStored = (token?: string): Cypress.Chainable<string> => {
+const resolveToken = (token?: string): Cypress.Chainable<string> => {
   if (token) {
     return cy.wrap(token, { log: false });
-  }
-
-  const stored = Cypress.env('accessToken') as string | undefined;
-  if (stored) {
-    return cy.wrap(stored, { log: false });
   }
 
   return cy.loginByApi('student');
 };
 
 Cypress.Commands.add('createTaskByApi', (title: string, token?: string) => {
-  return tokenOrStored(token).then((accessToken) =>
+  return resolveToken(token).then((accessToken) =>
     apiRequest('POST', '/tasks/', {
       token: accessToken,
       body: { title },
@@ -40,7 +35,7 @@ Cypress.Commands.add('createTaskByApi', (title: string, token?: string) => {
 });
 
 Cypress.Commands.add('listTasksByApi', (token?: string) => {
-  return tokenOrStored(token).then((accessToken) =>
+  return resolveToken(token).then((accessToken) =>
     apiRequest('GET', '/tasks/', { token: accessToken }).then((response) => {
       expect(response.status).to.eq(200);
       expect(response.body).to.be.an('array');
@@ -50,7 +45,7 @@ Cypress.Commands.add('listTasksByApi', (token?: string) => {
 });
 
 Cypress.Commands.add('deleteTaskByApi', (id: string, token?: string) => {
-  return tokenOrStored(token).then((accessToken) => {
+  return resolveToken(token).then((accessToken) => {
     return apiRequest('DELETE', `/tasks/${id}`, { token: accessToken }).then((response) => {
       expect(response.status).to.eq(204);
     });
@@ -58,7 +53,7 @@ Cypress.Commands.add('deleteTaskByApi', (id: string, token?: string) => {
 });
 
 Cypress.Commands.add('deleteTasksByTitlePrefix', (prefix: string, token?: string) => {
-  return tokenOrStored(token).then((accessToken) => {
+  return resolveToken(token).then((accessToken) => {
     return cy.listTasksByApi(accessToken).then((tasks) => {
       const owned = tasks.filter((task) => task.title.startsWith(prefix));
       return cy.wrap(owned, { log: false }).each((task) => {

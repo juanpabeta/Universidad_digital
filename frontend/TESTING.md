@@ -234,3 +234,10 @@ si el dato importante cambia.
 Un estudiante puede abrir `TaskForm` y `TaskList`, ejecutar `npm test` y ver
 una suite alineada con un equipo React profesional: accesible, independiente,
 legible como historias de usuario y con mocks solo en la frontera real.
+
+## GitHub Actions
+
+- `universidad-frontend-ci.yml` ejecuta `npm ci`, lint, pruebas unitarias y build
+  al cambiar `frontend/`.
+- `universidad-frontend-e2e.yml` prepara una base SQLite temporal, inicia el
+  backend y ejecuta Cypress en Chrome al cambiar `frontend/` o `backend/`.

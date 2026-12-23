@@ -54,5 +54,6 @@ def test_task_lifecycle_persists_and_is_owner_scoped(
     invalid = api_client.post("/tasks/", json={"title": "   "}, headers=headers)
     assert invalid.status_code == 422
 
+    api_client.cookies.clear()
     anonymous = api_client.get("/tasks/")
     assert anonymous.status_code == 401

@@ -12,14 +12,17 @@ const resolveAccount = (user: AcademicUserKey | AcademicUser = defaultUserKey) =
 
 Cypress.Commands.add('getFixtureUser', (key: AcademicUserKey = defaultUserKey) => {
   return cy.fixture<Record<AcademicUserKey, AcademicUser>>('users.json').then((users) => {
-    const overrides = (Cypress.env('users') ?? {}) as Partial<Record<AcademicUserKey, Partial<AcademicUser>>>;
-    return { ...users[key], ...overrides[key] };
+    return cy.env(['users'], { log: false }).then(({ users: overrides }) => {
+      const configuredUsers = (overrides ?? {}) as Partial<
+        Record<AcademicUserKey, Partial<AcademicUser>>
+      >;
+      return { ...users[key], ...configuredUsers[key] };
+    });
   });
 });
 
 Cypress.Commands.add('clearClientState', () => {
   Cypress.session.clearAllSavedSessions();
-  Cypress.env('accessToken', null);
 
   return cy
     .visit('/login', {
@@ -41,7 +44,6 @@ Cypress.Commands.add('loginByUi', (user: AcademicUserKey | AcademicUser = defaul
     cy.wait('@authLogin').then(({ response }) => {
       expect(response?.statusCode).to.eq(200);
       assertLoginContract(response?.body as { access_token: string; token_type: string });
-      Cypress.env('accessToken', (response?.body as { access_token: string }).access_token);
     });
 
     cy.wait('@authMe').its('response.statusCode').should('eq', 200);
@@ -58,7 +60,6 @@ Cypress.Commands.add('loginByApi', (user: AcademicUserKey | AcademicUser = defau
       expect(response.status).to.eq(200);
       assertLoginContract(response.body as { access_token: string; token_type: string });
       const token = (response.body as { access_token: string }).access_token;
-      Cypress.env('accessToken', token);
       return token;
     }),
   );
@@ -75,7 +76,6 @@ Cypress.Commands.add('ensureSession', (user: AcademicUserKey = defaultUserKey) =
           cy.window().then((win) => {
             const token = win.sessionStorage.getItem(authTokenKey());
             expect(token, 'token de sesión').to.be.a('string').and.not.be.empty;
-            Cypress.env('accessToken', token);
           });
         },
       },

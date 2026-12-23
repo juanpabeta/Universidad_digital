@@ -37,7 +37,9 @@ describe('Confirmación de creación', () => {
         }).then((response) => {
           expect(response.status).to.eq(200);
           expect(response.headers['content-type']).to.match(/json/i);
-          expect(response.duration, 'tiempo del GET por id').to.be.lessThan(Number(Cypress.env('maxResponseMs') ?? 3000));
+          expect(response.duration, 'tiempo del GET por id').to.be.lessThan(
+            Number(Cypress.expose('maxResponseMs') ?? 3000),
+          );
           expect(response.body).to.deep.include({
             id: created.id,
             title: created.title,

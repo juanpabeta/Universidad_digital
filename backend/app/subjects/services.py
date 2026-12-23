@@ -3,10 +3,11 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import DuplicateError, NotFoundError,IntegrityConflictError
+from app.core.exceptions import DuplicateError, IntegrityConflictError, NotFoundError
+from app.enrollments.models import Enrollment
 from app.subjects.models import Subject
 from app.subjects.schemas import SubjectCreate, SubjectUpdate
-from app.enrollments.models import Enrollment
+
 
 class SubjectService:
     """Lógica de negocio para materias."""
