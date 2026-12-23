@@ -1,8 +1,8 @@
 from functools import lru_cache
-from typing import Any
+from typing import Annotated, Any
 
 from pydantic import AliasChoices, Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -22,7 +22,7 @@ class Settings(BaseSettings):
         default=False,
         validation_alias=AliasChoices("APP_COOKIE_SECURE", "COOKIE_SECURE", "app_cookie_secure"),
     )
-    app_cors_origins: list[str] = Field(
+    app_cors_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000", "http://127.0.0.1:3000"],
         validation_alias=AliasChoices("APP_CORS_ORIGINS", "CORS_ORIGINS", "app_cors_origins"),
     )
@@ -47,7 +47,7 @@ class Settings(BaseSettings):
             "access_token_expire_minutes",
         ),
     )
-    allowed_hosts: list[str] = Field(default_factory=lambda: ["*"])
+    allowed_hosts: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["*"])
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -66,7 +66,12 @@ class Settings(BaseSettings):
     def parse_csv_list(cls, value: Any) -> Any:
         """Acepta listas o cadenas separadas por comas desde variables de entorno."""
         if isinstance(value, str):
-            return [item.strip() for item in value.split(",") if item.strip()]
+            value = value.split(",")
+        if isinstance(value, list):
+            if not all(isinstance(item, str) for item in value):
+                return value
+            origins = [item.strip().rstrip("/") for item in value]
+            return list(dict.fromkeys(item for item in origins if item))
         return value
 
 

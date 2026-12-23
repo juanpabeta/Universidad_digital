@@ -144,6 +144,20 @@ ACCESS_TOKEN_EXPIRE_MINUTES=60
 
 En producción `APP_COOKIE_SECURE` debe ser `true` y el origen de CORS debe ser el del frontend real.
 
+Para este despliegue, configura estas variables en las plataformas:
+
+| Plataforma | Variable | Valor |
+| --- | --- | --- |
+| Vercel (frontend) | `VITE_API_BASE_URL` | `https://universidad-digital-lbop.onrender.com` |
+| Render (backend) | `APP_CORS_ORIGINS` | `https://universidad-digital-seven.vercel.app` |
+| Render (backend) | `APP_ENV` | `production` |
+| Render (backend) | `APP_COOKIE_SECURE` | `true` |
+
+No agregues una barra `/` al final de las URLs. En Render, configura también
+`DATABASE_URL` con la cadena de conexión de Neon; el backend admite las formas
+`postgres://` y `postgresql://` y las adapta al driver psycopg 3. Conserva en la
+cadena de Neon el parámetro TLS que proporciona el panel.
+
 ## 9. Cómo ejecutar
 
 Backend, desde `backend/`:

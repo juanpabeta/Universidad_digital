@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from app.auth.schemas import LoginRequest
 from app.core.config import Settings
+from app.core.database import normalize_database_url
 from app.core.exceptions import UnauthorizedError
 from app.core.security import create_access_token, decode_access_token
 from app.enrollments.schemas import (
@@ -105,12 +106,35 @@ def test_decode_rejects_expired_token() -> None:
 
 def test_settings_parse_csv_and_detect_production(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("APP_ENV", "production")
-    settings = Settings(
-        app_cors_origins="https://a.test, https://b.test,",
-        _env_file=None,
-    )
+    monkeypatch.setenv("APP_CORS_ORIGINS", "https://a.test/, https://b.test/,")
+    settings = Settings(_env_file=None)
     assert settings.is_production is True
     assert settings.app_cors_origins == ["https://a.test", "https://b.test"]
+
+
+@pytest.mark.parametrize(
+    ("database_url", "expected"),
+    [
+        (
+            "postgres://user:password@neon.example/database?sslmode=require",
+            "postgresql+psycopg://user:password@neon.example/database?sslmode=require",
+        ),
+        (
+            "postgresql://user:password@neon.example/database?sslmode=require",
+            "postgresql+psycopg://user:password@neon.example/database?sslmode=require",
+        ),
+        (
+            "postgresql+psycopg://user:password@neon.example/database?sslmode=require",
+            "postgresql+psycopg://user:password@neon.example/database?sslmode=require",
+        ),
+        ("sqlite+pysqlite:///:memory:", "sqlite+pysqlite:///:memory:"),
+    ],
+)
+def test_normalize_database_url_uses_psycopg_for_postgres(
+    database_url: str,
+    expected: str,
+) -> None:
+    assert normalize_database_url(database_url) == expected
 
 
 def test_token_with_explicit_expiration_is_signed() -> None:

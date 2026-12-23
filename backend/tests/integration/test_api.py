@@ -1,8 +1,11 @@
 """Integración HTTP + dependencias + servicios + serialización."""
 
 import pytest
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.testclient import TestClient
 
+from app.core.config import Settings
 from tests.factories.domain import (
     enrollment_data,
     grade_data,
@@ -13,6 +16,34 @@ from tests.factories.domain import (
 )
 
 pytestmark = pytest.mark.integration
+
+
+def test_cors_preflight_accepts_configured_frontend_origin() -> None:
+    frontend_origin = "https://universidad-digital-seven.vercel.app"
+    settings = Settings(
+        app_cors_origins=f"{frontend_origin}/",
+        _env_file=None,
+    )
+    cors_app = CORSMiddleware(
+        FastAPI(),
+        allow_origins=settings.app_cors_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+
+    response = TestClient(cors_app).options(
+        "/auth/login",
+        headers={
+            "Origin": frontend_origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization,content-type",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == frontend_origin
+    assert response.headers["access-control-allow-credentials"] == "true"
 
 
 def test_health_and_logout_contract(api_client: TestClient) -> None:

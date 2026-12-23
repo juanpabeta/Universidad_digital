@@ -1,5 +1,19 @@
 import axios from 'axios';
 
+export const normalizeApiBaseUrl = (
+  url: string | undefined,
+  isDevelopment = import.meta.env.DEV,
+): string => {
+  const normalizedUrl = url?.trim().replace(/\/+$/, '');
+  if (normalizedUrl) {
+    return normalizedUrl;
+  }
+  if (isDevelopment) {
+    return 'http://127.0.0.1:8000';
+  }
+  throw new Error('VITE_API_BASE_URL debe estar configurada fuera del entorno de desarrollo.');
+};
+
 let runtimeToken: string | null = null;
 const unauthorizedListeners = new Set<() => void>();
 
@@ -15,7 +29,7 @@ export const subscribeUnauthorized = (listener: () => void): (() => void) => {
 };
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000',
+  baseURL: normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL),
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
